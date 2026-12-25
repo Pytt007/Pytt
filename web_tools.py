@@ -22,10 +22,11 @@ from pathlib import Path
 from typing import Any
 
 import netwatch
+import paths as pytt_paths
 
-ROOT_DIR = Path(__file__).resolve().parent
-TILE_CACHE_DIR = ROOT_DIR / ".cache" / "tiles"
-GEO_CACHE_FILE = ROOT_DIR / ".cache" / "geocode_cache.json"
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+TILE_CACHE_DIR = pytt_paths.CACHE_DIR / "tiles"
+GEO_CACHE_FILE = pytt_paths.CACHE_DIR / "geocode_cache.json"
 USER_AGENT = "Pytt-Local-Assistant/1.0 (+http://127.0.0.1:4700)"
 
 WMO_FR = {

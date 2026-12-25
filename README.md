@@ -23,33 +23,49 @@ Assistant personnel local-first pour Windows combinant un **tableau de bord sci-
   - Ouverture d'applis/dossiers/sites avec ciblage précis du navigateur (*« Ouvre Facebook dans Microsoft Edge en privé »*).
   - **Agent Souris + Vision + Zoom** (*« Clique sur… »*, *« Pilote l'écran pour… »*) avec arrêt d'urgence (`Échap` / coin écran) et garde-fous anti-paiement/suppression/CAPTCHA.
   - **Mode « Regarde-moi faire »** pour enregistrer et rejouer des routines souris.
-- **Dossier personnel & Confidentialité**
-  - Import/édition en 1 clic de votre profil personnel dans `data/user_profile.md` (**⚙ Paramètres → Profil**), recherche intelligente par section, strictement ignoré par Git.
+- **Dossier personnel, Assistant de configuration & Confidentialité**
+  - **Assistant de 1er démarrage en 4 étapes** (*Profil / import `.md`*, *Cerveau & Voix + test clé Groq*, *Galaxie 3D*, *Test micro & lancement*) : s'ouvre automatiquement chez un nouvel utilisateur, ou à tout moment via **⚙ Paramètres → Profil → 🧭 Assistant de config** (`/?setup=1`).
+  - Import/édition en 1 clic de votre profil personnel dans `data/user_profile.md`, recherche intelligente par section, strictement ignoré par Git et jamais embarqué dans l'installateur.
 
 ---
 
-## Installation rapide (Windows)
+## Installateur Windows autonome (`.exe`)
+
+Pytt peut être compilé en **installateur Windows grand public (`Pytt-Setup-1.0.0.exe`)** qui embarque `Pytt.exe` et `PyttCompanion.exe` avec **zéro donnée personnelle**. Chaque utilisateur saisit ensuite son propre profil et ses clés API via l'assistant de configuration au premier lancement (les données sont stockées isolément dans `%LOCALAPPDATA%\Pytt\`).
 
 ```powershell
-git clone <URL_DU_DEPOT>
-cd Jarvis
+# Prérequis optionnel pour l'installateur unique : winget install JRSoftware.InnoSetup
+.\build_installer.ps1
+```
+
+Sorties générées localement (ignorées par Git) :
+- `dist\Pytt\Pytt.exe` + `dist\Pytt\PyttCompanion.exe` (bundle autonome portable)
+- `installer_out\Pytt-Setup-1.0.0.exe` (installateur Windows avec raccourcis Bureau, Menu Démarrer et désinstalleur)
+
+---
+
+## Installation depuis les sources (Windows)
+
+```powershell
+git clone https://github.com/Pytt007/Pytt.git
+cd Pytt
 .\install_windows.ps1
 ```
 
 Puis démarrez Pytt :
 - **Interface complète** : `.\start_pytt.ps1` ou double-clic sur le raccourci Bureau **`Pytt`** → `http://127.0.0.1:4700`
 - **Pytt Companion (`Ctrl + Espace`)** : `.\launch_pytt_companion.ps1` ou raccourci Bureau **`Pytt Companion`**
-- **Clés API (optionnel, sans toucher au code)** : **⚙ Paramètres → Intégrations / Cerveau** pour ajouter Groq, Fish Audio, OpenAI, Claude ou vos 24 intégrations.
+- **Clés API (optionnel, sans toucher au code)** : via l'assistant de configuration au 1er lancement ou **⚙ Paramètres → Intégrations / Cerveau**.
 
 ---
 
 ## Confidentialité & Sécurité Git
 
-Les fichiers suivants sont **strictement exclus par `.gitignore`** et restent uniquement sur votre machine locale :
+Les fichiers suivants sont **strictement exclus par `.gitignore`** et par `pytt.spec` (jamais inclus dans Git ni dans l'installateur `.exe`) :
 - `config.json` (clés API et jetons)
 - `data/` (`user_profile.md`, mémoire, conversations, habitudes, rappels, leçons, boîte noire)
 - `viewer/graph-data.js` (index généré automatiquement à partir de vos fichiers locaux)
-- `models/`, `.cache/`, `notes/`, `workspace/`
+- `models/`, `.cache/`, `notes/`, `workspace/`, `build/`, `dist/`, `installer_out/`
 
 > Le serveur écoute uniquement sur `127.0.0.1:4700` (usage personnel local). En mode cloud (Groq / Fish Audio), les requêtes nécessaires à la réponse transitent par leurs API ; passez sur le cerveau local (**Ollama + Piper**) pour un fonctionnement 100 % hors-ligne.
 

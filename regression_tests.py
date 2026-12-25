@@ -281,6 +281,8 @@ def run_all(verbose: bool = False) -> tuple[int, list[str]]:
         "function syncOrbitFromLiveCamera",
         "function applyAvatarTransform",
         'id="avatarResizeHandle"',
+        'id="setupWizardModal"',
+        "function openSetupWizard",
     ):
         check(f"viewer contains {token}", token in idx_src)
     check("pytt-head.png exists on disk", (ROOT_DIR / "viewer" / "pytt-head.png").exists())

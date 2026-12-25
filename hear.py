@@ -56,10 +56,12 @@ def clean_whisper_hallucination(text: str) -> str:
             return ""
     return raw
 
-ROOT_DIR = Path(__file__).resolve().parent
-MODELS_HF_DIR = ROOT_DIR / "models" / "hf"
+import paths as pytt_paths
 
-# Keep HuggingFace / faster-whisper downloads inside D:\Applications\Jarvis\models\hf
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+MODELS_HF_DIR = pytt_paths.MODELS_DIR / "hf"
+
+# Keep HuggingFace / faster-whisper downloads inside the portable models/hf directory
 if not os.environ.get("HF_HOME"):
     MODELS_HF_DIR.mkdir(parents=True, exist_ok=True)
     os.environ["HF_HOME"] = str(MODELS_HF_DIR)

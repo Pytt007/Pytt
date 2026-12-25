@@ -17,8 +17,10 @@ import threading
 from pathlib import Path
 from typing import Any
 
-ROOT_DIR = Path(__file__).resolve().parent
-DATA_DIR = ROOT_DIR / "data"
+import paths as pytt_paths
+
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+DATA_DIR = pytt_paths.DATA_DIR
 LOG_PATH = DATA_DIR / "action_log.jsonl"
 MAX_ENTRIES = 200
 

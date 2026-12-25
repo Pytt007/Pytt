@@ -17,8 +17,10 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-ROOT_DIR = Path(__file__).resolve().parent
-DATA_DIR = ROOT_DIR / "data"
+import paths as pytt_paths
+
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+DATA_DIR = pytt_paths.DATA_DIR
 PREFS_FILE = DATA_DIR / "preferences.json"
 MEMORY_FILE = DATA_DIR / "memory.json"
 CONVS_FILE = DATA_DIR / "conversations.json"
@@ -66,6 +68,8 @@ PROFILE_INSTRUCTIONS: dict[str, str] = {
 
 DEFAULT_PREFS: dict[str, Any] = {
     "assistant_name": "Pytt",
+    "user_name": "",
+    "setup_completed": False,
     "tone": "majordome",
     "detail_level": "equilibre",
     "profile": "travail",
@@ -86,10 +90,12 @@ DEFAULT_PREFS: dict[str, Any] = {
 
 def load_prefs() -> dict[str, Any]:
     merged = json.loads(json.dumps(DEFAULT_PREFS))
+    had_explicit_setup = False
     if PREFS_FILE.exists():
         try:
             raw = json.loads(PREFS_FILE.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
+                had_explicit_setup = "setup_completed" in raw
                 for k, v in raw.items():
                     if k in ("privacy", "accessibility") and isinstance(v, dict):
                         merged[k].update(v)
@@ -98,7 +104,12 @@ def load_prefs() -> dict[str, Any]:
         except Exception:
             pass
     else:
+        if USER_PROFILE_FILE.exists():
+            merged["setup_completed"] = True
         _atomic_write(PREFS_FILE, merged)
+        return merged
+    if not had_explicit_setup and USER_PROFILE_FILE.exists():
+        merged["setup_completed"] = True
     return merged
 
 
@@ -106,6 +117,10 @@ def update_prefs(patch: dict[str, Any]) -> dict[str, Any]:
     cur = load_prefs()
     if "assistant_name" in patch and str(patch["assistant_name"]).strip():
         cur["assistant_name"] = str(patch["assistant_name"]).strip()[:24]
+    if "user_name" in patch:
+        cur["user_name"] = str(patch["user_name"] or "").strip()[:40]
+    if "setup_completed" in patch:
+        cur["setup_completed"] = bool(patch["setup_completed"])
     if patch.get("tone") in TONE_INSTRUCTIONS:
         cur["tone"] = patch["tone"]
     if patch.get("detail_level") in DETAIL_INSTRUCTIONS:
@@ -374,6 +389,43 @@ def save_user_profile(content: str) -> dict[str, Any]:
         "meta": meta,
         "reply": f"Dossier personnel enregistré ({meta['sections_count']} sections, {meta['kb']} Ko), monsieur.",
     }
+
+
+def build_starter_profile_markdown(
+    user_name: str = "",
+    role: str = "",
+    city: str = "",
+    bio: str = "",
+    projects: str = "",
+    preferences: str = "",
+) -> str:
+    """Build a clean, structured personal Markdown profile from the First-Run Setup Wizard."""
+    today = datetime.date.today().isoformat()
+    nm = (user_name or "Utilisateur").strip()
+    lines = [
+        f"# PROFIL UTILISATEUR — {nm.upper()}",
+        f"**Dernière mise à jour :** {today}",
+        "",
+        "# 2. Profil général",
+        f"- **Prénom :** {nm}",
+    ]
+    if city.strip():
+        lines.append(f"- **Ville / pays :** {city.strip()}")
+    if role.strip():
+        lines.append(f"- **Activité / rôle :** {role.strip()}")
+    lines.append("- **Langue principale :** français")
+    if bio.strip():
+        lines.extend(["", "# 3. Contexte & présentation", bio.strip()])
+    if projects.strip():
+        lines.extend(["", "# 6. Projets personnels et professionnels", projects.strip()])
+    if preferences.strip():
+        lines.extend(["", "# 4. Préférences de collaboration", preferences.strip()])
+    lines.extend([
+        "",
+        "# 17. Confidentialité",
+        "- Fichier strictement local dans `./data/user_profile.md` (ne jamais y stocker de mots de passe ni de clés API).",
+    ])
+    return "\n".join(lines).strip() + "\n"
 
 
 def clear_user_profile() -> dict[str, Any]:

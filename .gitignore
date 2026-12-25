@@ -15,6 +15,11 @@ viewer/graph-data.js
 models/
 .cache/
 
+# Windows installer build outputs
+build/
+dist/
+installer_out/
+
 # Python & OS artifacts
 __pycache__/
 *.py[cod]

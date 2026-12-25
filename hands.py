@@ -17,8 +17,10 @@ from ctypes import wintypes
 from pathlib import Path
 from typing import Any
 
-ROOT_DIR = Path(__file__).resolve().parent
-SCREENSHOTS_DIR = ROOT_DIR / "workspace" / "screenshots"
+import paths as pytt_paths
+
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+SCREENSHOTS_DIR = pytt_paths.WORKSPACE_DIR / "screenshots"
 
 NEVER_CLICK_LIST = [
     "send", "post", "publish", "pay", "buy", "order", "delete", "confirm",

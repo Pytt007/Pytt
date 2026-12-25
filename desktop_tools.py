@@ -21,10 +21,11 @@ from pathlib import Path
 from typing import Any
 
 import hands as hands_mod
+import paths as pytt_paths
 
-ROOT_DIR = Path(__file__).resolve().parent
-DATA_DIR = ROOT_DIR / "data"
-WORKSPACE_DIR = ROOT_DIR / "workspace"
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+DATA_DIR = pytt_paths.DATA_DIR
+WORKSPACE_DIR = pytt_paths.WORKSPACE_DIR
 HABITS_FILE = DATA_DIR / "habits.json"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -1244,20 +1245,32 @@ def set_windows_autostart(enabled: bool) -> dict[str, Any]:
             "reply": "Démarrage automatique avec Windows désactivé, monsieur.",
         }
 
-    if not script.exists():
-        return {"ok": False, "enabled": False, "reply": "Script startup_pytt.ps1 introuvable, monsieur."}
-
+    frozen_comp = pytt_paths.EXE_DIR / "PyttCompanion.exe"
     lnk.parent.mkdir(parents=True, exist_ok=True)
-    ps_cmd = (
-        "$ws = New-Object -ComObject WScript.Shell; "
-        f"$s = $ws.CreateShortcut('{str(lnk).replace(chr(39), chr(39)*2)}'); "
-        "$s.TargetPath = 'powershell.exe'; "
-        f"$s.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{str(script)}\"'; "
-        f"$s.WorkingDirectory = '{str(ROOT_DIR).replace(chr(39), chr(39)*2)}'; "
-        f"$s.IconLocation = '{str(ico).replace(chr(39), chr(39)*2)},0'; "
-        "$s.Description = 'Pytt — Assistant IA local & logo flottant'; "
-        "$s.Save();"
-    )
+    if pytt_paths.IS_FROZEN and frozen_comp.exists():
+        ps_cmd = (
+            "$ws = New-Object -ComObject WScript.Shell; "
+            f"$s = $ws.CreateShortcut('{str(lnk).replace(chr(39), chr(39)*2)}'); "
+            f"$s.TargetPath = '{str(frozen_comp).replace(chr(39), chr(39)*2)}'; "
+            f"$s.WorkingDirectory = '{str(pytt_paths.EXE_DIR).replace(chr(39), chr(39)*2)}'; "
+            f"$s.IconLocation = '{str(frozen_comp).replace(chr(39), chr(39)*2)},0'; "
+            "$s.Description = 'Pytt — Assistant IA local & logo flottant'; "
+            "$s.Save();"
+        )
+    else:
+        if not script.exists():
+            return {"ok": False, "enabled": False, "reply": "Script startup_pytt.ps1 introuvable, monsieur."}
+        ico = pytt_paths.VIEWER_DIR / "pytt.ico"
+        ps_cmd = (
+            "$ws = New-Object -ComObject WScript.Shell; "
+            f"$s = $ws.CreateShortcut('{str(lnk).replace(chr(39), chr(39)*2)}'); "
+            "$s.TargetPath = 'powershell.exe'; "
+            f"$s.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{str(script)}\"'; "
+            f"$s.WorkingDirectory = '{str(ROOT_DIR).replace(chr(39), chr(39)*2)}'; "
+            f"$s.IconLocation = '{str(ico).replace(chr(39), chr(39)*2)},0'; "
+            "$s.Description = 'Pytt — Assistant IA local & logo flottant'; "
+            "$s.Save();"
+        )
     try:
         res = subprocess.run(
             ["powershell", "-NoProfile", "-Command", ps_cmd],

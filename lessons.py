@@ -28,10 +28,11 @@ from typing import Any
 import computer_use
 import hands
 import netwatch
+import paths as pytt_paths
 import reliability
 
-ROOT_DIR = Path(__file__).resolve().parent
-LESSONS_DIR = ROOT_DIR / "data" / "lessons"
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+LESSONS_DIR = pytt_paths.DATA_DIR / "lessons"
 FRAMES_DIR = LESSONS_DIR / "_frames"
 LESSONS_DIR.mkdir(parents=True, exist_ok=True)
 

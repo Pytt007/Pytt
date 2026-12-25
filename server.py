@@ -62,9 +62,13 @@ BALISES D'ACTION (UNIQUEMENT si aucune note n'est fournie — réponds alors par
 Si des NOTES sont fournies ci-dessous, n'utilise JAMAIS de balise."""
 # =============================================================================
 
-ROOT_DIR = Path(__file__).resolve().parent
-VIEWER_DIR = (ROOT_DIR / "viewer").resolve()
-CONFIG_PATH = ROOT_DIR / "config.json"
+import paths as pytt_paths
+
+pytt_paths.ensure_user_dirs()
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+VIEWER_DIR = pytt_paths.VIEWER_DIR
+CONFIG_PATH = pytt_paths.CONFIG_PATH
+GRAPH_DATA_PATH = pytt_paths.GRAPH_DATA_PATH
 HOST = "127.0.0.1"
 PORT = 4700
 PLACEHOLDER_KEY = "PUT-YOUR-KEY-HERE"
@@ -184,8 +188,9 @@ CONFIG_KEY_SCHEMA: dict[str, tuple[tuple[str, ...], list[str], dict[str, str]]] 
 
 def load_config() -> dict[str, Any]:
     if not CONFIG_PATH.exists():
-        example_path = ROOT_DIR / "config.example.json"
+        example_path = pytt_paths.CONFIG_EXAMPLE_PATH
         if example_path.exists():
+            CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
             CONFIG_PATH.write_text(example_path.read_text(encoding="utf-8"), encoding="utf-8")
         else:
             raise FileNotFoundError(f"Missing {CONFIG_PATH}")
@@ -1348,7 +1353,7 @@ class JarvisState:
             self.graph, self.metas = indexer.scan_notes(self.notes_dirs)
             self.retriever.rebuild(self.metas)
             self._refresh_phonetic_index()
-            indexer.write_graph_data(self.graph, VIEWER_DIR / "graph-data.js")
+            indexer.write_graph_data(self.graph, GRAPH_DATA_PATH)
             self._dir_signature = self._scan_notes_signature()
             self.graph_version += 1
 
@@ -1372,7 +1377,7 @@ class JarvisState:
             self.graph, self.metas = indexer.scan_notes(self.notes_dirs)
             self.retriever.rebuild(self.metas)
             self._refresh_phonetic_index()
-            indexer.write_graph_data(self.graph, VIEWER_DIR / "graph-data.js")
+            indexer.write_graph_data(self.graph, GRAPH_DATA_PATH)
             self._dir_signature = self._scan_notes_signature()
             self.graph_version += 1
             n_nodes = len(self.graph["nodes"])
@@ -1415,7 +1420,7 @@ class JarvisState:
             self.graph, self.metas = indexer.scan_notes(self.notes_dirs)
             self.retriever.rebuild(self.metas)
             self._refresh_phonetic_index()
-            indexer.write_graph_data(self.graph, VIEWER_DIR / "graph-data.js")
+            indexer.write_graph_data(self.graph, GRAPH_DATA_PATH)
             self._dir_signature = self._scan_notes_signature()
             self.graph_version += 1
             n_nodes = len(self.graph["nodes"])
@@ -1596,7 +1601,7 @@ class JarvisState:
             self.graph["links"].extend(new_links)
             self.metas.append(meta)
             self.retriever.rebuild(self.metas)
-            indexer.write_graph_data(self.graph, VIEWER_DIR / "graph-data.js")
+            indexer.write_graph_data(self.graph, GRAPH_DATA_PATH)
             self._dir_signature = self._scan_notes_signature()
             self.graph_version += 1
             total_notes = len(self.graph["nodes"])
@@ -3937,6 +3942,10 @@ class JarvisHandler(BaseHTTPRequestHandler):
                 self._send_json(502, {"error": str(exc)})
             return
 
+        if path == "/graph-data.js" and GRAPH_DATA_PATH.exists():
+            self._send_bytes(200, GRAPH_DATA_PATH.read_bytes(), "application/javascript; charset=utf-8")
+            return
+
         if path == "/favicon.ico":
             ico = VIEWER_DIR / "pytt.ico"
             if ico.exists():
@@ -4279,6 +4288,123 @@ class JarvisHandler(BaseHTTPRequestHandler):
             body = self._read_json()
             prefs = af.update_prefs(body)
             self._send_json(200, {"ok": True, "prefs": prefs})
+            return
+
+        if path == "/setup/test-groq":
+            try:
+                body = self._read_json()
+                key_val = str(body.get("api_key") or "").strip()
+                if not key_val:
+                    self._send_json(400, {"ok": False, "error": "Clé Groq vide."})
+                    return
+                req = urllib.request.Request(
+                    "https://api.groq.com/openai/v1/models",
+                    headers={"Authorization": f"Bearer {key_val}", "User-Agent": "Pytt-Setup/1.0"},
+                    method="GET",
+                )
+                with netwatch.urlopen(req, reason="setup:test_groq", timeout=6.0) as resp:
+                    if 200 <= resp.status < 300:
+                        self._send_json(200, {"ok": True, "reply": "Clé Groq valide et opérationnelle !"})
+                        return
+                self._send_json(400, {"ok": False, "error": "Clé refusée par Groq."})
+            except urllib.error.HTTPError as he:
+                self._send_json(400, {"ok": False, "error": f"Clé invalide (HTTP {he.code})."})
+            except Exception as exc:
+                self._send_json(502, {"ok": False, "error": f"Impossible de joindre Groq ({exc})."})
+            return
+
+        if path == "/setup/complete":
+            try:
+                body = self._read_json()
+                skip_only = bool(body.get("skip", False))
+                if skip_only:
+                    af.update_prefs({"setup_completed": True})
+                    self._send_json(200, {"ok": True, "status": STATE.status_payload(), "reply": "Configuration reportée, monsieur. Vous pouvez la relancer à tout moment dans Paramètres → Profil."})
+                    return
+
+                # 1. Preferences & identity
+                pref_patch: dict[str, Any] = {"setup_completed": True}
+                user_name = str(body.get("user_name") or "").strip()
+                if user_name:
+                    pref_patch["user_name"] = user_name
+                if str(body.get("assistant_name") or "").strip():
+                    pref_patch["assistant_name"] = str(body.get("assistant_name")).strip()
+                if str(body.get("tone") or "").strip():
+                    pref_patch["tone"] = str(body.get("tone")).strip()
+                if str(body.get("profile") or "").strip():
+                    pref_patch["profile"] = str(body.get("profile")).strip()
+                af.update_prefs(pref_patch)
+
+                # 2. Personal Dossier (imported file or generated starter profile; never wipes existing if blank)
+                prof_md = str(body.get("profile_markdown") or "").strip()
+                role = str(body.get("role") or "").strip()
+                city = str(body.get("city") or "").strip()
+                bio = str(body.get("bio") or "").strip()
+                projects = str(body.get("projects") or "").strip()
+                if prof_md:
+                    af.save_user_profile(prof_md)
+                elif any((user_name, role, city, bio, projects)):
+                    generated = af.build_starter_profile_markdown(
+                        user_name=user_name,
+                        role=role,
+                        city=city,
+                        bio=bio,
+                        projects=projects,
+                    )
+                    af.save_user_profile(generated)
+
+                # 3. Brain & Voice keys + active mode
+                mode = str(body.get("mode") or "keep").strip().lower()
+                groq_key = str(body.get("groq_key") or "").strip()
+                fish_key = str(body.get("fish_key") or "").strip()
+                fish_ref = str(body.get("fish_ref_id") or "").strip()
+                if groq_key:
+                    STATE.save_service_keys("groq", {"api_key": groq_key})
+                if fish_key or fish_ref:
+                    f_fields: dict[str, str] = {}
+                    if fish_key:
+                        f_fields["api_key"] = fish_key
+                    if fish_ref:
+                        f_fields["reference_id"] = fish_ref
+                    STATE.save_service_keys("fish_audio", f_fields)
+
+                if mode == "local":
+                    with STATE.lock:
+                        STATE.active_brain_key = "local"
+                        STATE.voice_mode = "local"
+                        STATE.online_tools = False
+                elif mode == "cloud":
+                    with STATE.lock:
+                        if groq_key or not is_placeholder_key(str((STATE.config.get("brains") or {}).get("groq", {}).get("api_key") or "")):
+                            STATE.active_brain_key = "groq"
+                        if fish_key or (STATE.voice_bay and STATE.voice_bay.status().get("fish_audio_configured")):
+                            STATE.voice_mode = "fish"
+                        STATE.online_tools = True
+
+                # 4. Galaxy 3D scope
+                g_scope = str(body.get("galaxy_scope") or "keep").strip().lower()
+                if g_scope == "notes":
+                    STATE.set_notes_dir(str(pytt_paths.NOTES_DIR_DEFAULT))
+                elif g_scope == "all_drives":
+                    STATE.set_notes_all_drives()
+                elif g_scope == "custom" and str(body.get("custom_dir") or "").strip():
+                    STATE.set_notes_dir(str(body.get("custom_dir")).strip())
+
+                # 5. Windows autostart (optional)
+                if "autostart" in body and body.get("autostart") is not None:
+                    try:
+                        desktop_tools.set_windows_autostart(bool(body.get("autostart")))
+                    except Exception:
+                        pass
+
+                welcome_who = f" {user_name}" if user_name else ""
+                self._send_json(200, {
+                    "ok": True,
+                    "status": STATE.status_payload(),
+                    "reply": f"Configuration terminée ! Bienvenue{welcome_who}, Pytt est prêt à vous assister.",
+                })
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc), "reply": f"Erreur lors de la configuration : {exc}"})
             return
 
         if path == "/memory/add":
@@ -4635,16 +4761,23 @@ def _launch_or_show_companion() -> dict[str, Any]:
     res = _proxy_companion("show")
     if res.get("ok"):
         return {"ok": True, "reply": "Pytt Companion affiché au premier plan, monsieur (Ctrl+Espace pour masquer)."}
-    script = ROOT_DIR / "companion.py"
-    if not script.exists():
-        return {"ok": False, "reply": "companion.py introuvable, monsieur."}
-    try:
+    frozen_comp = pytt_paths.EXE_DIR / "PyttCompanion.exe"
+    if pytt_paths.IS_FROZEN and frozen_comp.exists():
+        cmd = [str(frozen_comp)]
+        cwd = str(pytt_paths.EXE_DIR)
+    else:
+        script = ROOT_DIR / "companion.py"
+        if not script.exists():
+            return {"ok": False, "reply": "companion.py introuvable, monsieur."}
         py_exe = sys.executable
         pyw = Path(py_exe).with_name("pythonw.exe")
         exe = str(pyw) if pyw.exists() else py_exe
+        cmd = [exe, str(script)]
+        cwd = str(ROOT_DIR)
+    try:
         subprocess.Popen(
-            [exe, str(script)],
-            cwd=str(ROOT_DIR),
+            cmd,
+            cwd=cwd,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             creationflags=getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),

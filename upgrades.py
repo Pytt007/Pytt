@@ -18,8 +18,10 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
-ROOT_DIR = Path(__file__).resolve().parent
-DATA_DIR = ROOT_DIR / "data"
+import paths as pytt_paths
+
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+DATA_DIR = pytt_paths.DATA_DIR
 UPGRADES_FILE = DATA_DIR / "upgrades.json"
 
 THEME_CATALOG: dict[str, dict[str, Any]] = {

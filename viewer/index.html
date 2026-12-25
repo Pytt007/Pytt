@@ -2479,6 +2479,150 @@
       body[data-dashboard="full"] .dock { width: calc(100vw - 24px); }
       .cmd-footer-hide-sm { display: none; }
     }
+
+    /* =====================================================================
+       FIRST-RUN ONBOARDING / SETUP WIZARD MODAL (4 Étapes)
+       ===================================================================== */
+    .setup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 16, 0.78);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .setup-backdrop.open { display: flex; }
+    .setup-card {
+      width: min(620px, 96vw);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(8, 17, 36, 0.96) 0%, rgba(4, 10, 22, 0.97) 100%);
+      border: 1px solid rgba(72, 198, 255, 0.42);
+      border-radius: 14px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78), 0 0 38px rgba(48, 186, 255, 0.16);
+      overflow: hidden;
+      color: var(--text);
+    }
+    .setup-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: linear-gradient(90deg, rgba(32, 134, 226, 0.24), rgba(255, 182, 76, 0.12));
+      border-bottom: 1px solid rgba(72, 198, 255, 0.26);
+    }
+    .setup-hdr-left { display: flex; align-items: center; gap: 11px; }
+    .setup-hdr-ico { width: 36px; height: 36px; object-fit: contain; }
+    .setup-hdr-title { font-size: 15px; font-weight: 700; letter-spacing: 0.05em; color: #f4f9ff; }
+    .setup-hdr-sub { font-family: var(--mono); font-size: 10.5px; color: #8cc4f0; }
+    .setup-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 18px 0;
+    }
+    .setup-step-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-align: center;
+      padding: 5px 4px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(125, 175, 255, 0.16);
+      color: #7c9cc6;
+    }
+    .setup-step-pill.active {
+      background: rgba(56, 198, 255, 0.20);
+      border-color: #56c2ff;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .setup-step-pill.done {
+      background: rgba(94, 242, 200, 0.14);
+      border-color: rgba(94, 242, 200, 0.45);
+      color: #7ef7d4;
+    }
+    .setup-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .setup-pane { display: none; flex-direction: column; gap: 11px; }
+    .setup-pane.active { display: flex; }
+    .setup-pane h3 { font-size: 14.5px; color: #f2f8ff; margin-bottom: 2px; }
+    .setup-desc { font-size: 12px; color: #9eb7db; line-height: 1.45; }
+    .setup-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .setup-field { display: flex; flex-direction: column; gap: 4px; }
+    .setup-field label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #8db8e2; }
+    .setup-field input,
+    .setup-field select,
+    .setup-field textarea {
+      background: rgba(4, 10, 22, 0.85);
+      border: 1px solid rgba(86, 194, 255, 0.28);
+      border-radius: 8px;
+      color: #f2f8ff;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    .setup-field input:focus,
+    .setup-field textarea:focus { border-color: #56c2ff; }
+    .setup-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .setup-choice {
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: rgba(8, 20, 42, 0.68);
+      border: 1px solid rgba(86, 194, 255, 0.22);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .setup-choice:hover { border-color: rgba(86, 206, 255, 0.56); }
+    .setup-choice.selected {
+      background: rgba(34, 138, 226, 0.22);
+      border-color: #56c2ff;
+      box-shadow: 0 0 18px rgba(56, 198, 255, 0.22);
+    }
+    .setup-choice-t { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+    .setup-choice-s { font-size: 11px; color: #9ab5d8; line-height: 1.35; }
+    .setup-vu-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      flex: 1;
+    }
+    .setup-vu-fill {
+      height: 100%;
+      width: 2%;
+      background: linear-gradient(90deg, #38c8ff, #6ef7c8);
+      transition: width 0.06s linear;
+    }
+    .setup-ftr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-top: 1px solid rgba(72, 198, 255, 0.22);
+      background: rgba(4, 9, 20, 0.86);
+    }
+    .setup-privacy-note {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: #79d8be;
+      background: rgba(94, 242, 200, 0.08);
+      border: 1px solid rgba(94, 242, 200, 0.24);
+      border-radius: 7px;
+      padding: 6px 9px;
+    }
   </style>
 </head>
 <body data-hud-mode="hybrid" data-avatar="face" data-dashboard="full">
@@ -2835,6 +2979,161 @@
       <span>COMPANION <strong>CTRL+ESPACE</strong></span>
     </div>
   </footer>
+
+  <!-- First-Run Onboarding / Configuration Wizard (4 Étapes) -->
+  <div class="setup-backdrop" id="setupWizardModal" role="dialog" aria-modal="true" aria-label="Assistant de configuration Pytt">
+    <div class="setup-card">
+      <div class="setup-hdr">
+        <div class="setup-hdr-left">
+          <img src="/pytt-logo.png?v=2" alt="Pytt" class="setup-hdr-ico" />
+          <div>
+            <div class="setup-hdr-title">Bienvenue dans Pytt — Assistant de configuration</div>
+            <div class="setup-hdr-sub">Personnalisez votre assistant en 4 étapes (~60 s) · Modifiable à tout moment</div>
+          </div>
+        </div>
+        <button type="button" class="side-close" id="btnSetupClose" title="Fermer">×</button>
+      </div>
+      <div class="setup-steps" id="setupStepsBar">
+        <div class="setup-step-pill active" data-step="1">1. Profil</div>
+        <div class="setup-step-pill" data-step="2">2. Cerveau &amp; Voix</div>
+        <div class="setup-step-pill" data-step="3">3. Galaxie 3D</div>
+        <div class="setup-step-pill" data-step="4">4. Micro &amp; Fin</div>
+      </div>
+      <div class="setup-body">
+        <!-- Étape 1 : Identité & Dossier Personnel -->
+        <div class="setup-pane active" data-setup-pane="1">
+          <h3>Qui êtes-vous ?</h3>
+          <div class="setup-desc">Ces informations créent votre dossier personnel local (<code>data/user_profile.md</code>) afin que Pytt connaisse votre contexte sans jamais vous demander de vous répéter.</div>
+          <div class="setup-grid-2">
+            <div class="setup-field">
+              <label for="setupUserName">Votre prénom</label>
+              <input id="setupUserName" type="text" placeholder="Ex. Alex, Marie, Pytt…" />
+            </div>
+            <div class="setup-field">
+              <label for="setupUserCity">Ville / Pays</label>
+              <input id="setupUserCity" type="text" placeholder="Ex. Abidjan, Paris, Montréal…" />
+            </div>
+          </div>
+          <div class="setup-grid-2">
+            <div class="setup-field">
+              <label for="setupUserRole">Activité / Poste</label>
+              <input id="setupUserRole" type="text" placeholder="Ex. Designer, Développeur, Manager…" />
+            </div>
+            <div class="setup-field">
+              <label for="setupTone">Ton de l'assistant</label>
+              <select id="setupTone">
+                <option value="pro">Professionnel &amp; direct</option>
+                <option value="amical">Amical &amp; naturel</option>
+                <option value="majordome" selected>Majordome (Jarvis)</option>
+                <option value="coach">Coach orienté action</option>
+              </select>
+            </div>
+          </div>
+          <div class="setup-field">
+            <label for="setupUserProjects">Vos projets, préférences ou infos utiles (facultatif)</label>
+            <textarea id="setupUserProjects" rows="3" placeholder="Ex. Mes projets en cours, mes outils préférés, comment j'aime travailler…"></textarea>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label class="svc-chip" style="cursor:pointer;">
+              <span class="svc-dot on"></span>📂 Ou importer directement un fichier profil (.md / .txt)
+              <input type="file" id="setupProfileFileInput" accept=".md,.txt,text/plain,text/markdown" style="display:none;" />
+            </label>
+            <span id="setupImportStatus" style="font-family:var(--mono);font-size:10.5px;color:var(--accent-2);"></span>
+          </div>
+          <div class="setup-privacy-note">🔒 100 % stocké localement sur votre PC — aucune donnée n'est partagée par défaut.</div>
+        </div>
+
+        <!-- Étape 2 : Cerveau & Voix -->
+        <div class="setup-pane" data-setup-pane="2">
+          <h3>Choisissez votre moteur IA &amp; votre voix</h3>
+          <div class="setup-desc">Pytt fonctionne en mode hybride ultra-rapide (&lt; 1 s avec Groq gratuit) ou 100 % hors-ligne sur votre PC (Ollama + Piper).</div>
+          <div class="setup-choice-grid">
+            <button type="button" class="setup-choice selected" data-setup-mode="cloud">
+              <div class="setup-choice-t">⚡ Mode Turbo Cloud (&lt; 1 s)</div>
+              <div class="setup-choice-s">Groq gratuit (ultra-rapide + Vision écran) et Fish Audio optionnel pour la voix.</div>
+            </button>
+            <button type="button" class="setup-choice" data-setup-mode="local">
+              <div class="setup-choice-t">🔒 Mode 100 % Hors-Ligne</div>
+              <div class="setup-choice-s">Ollama local + voix locale Piper / navigateur. Zéro requête Internet.</div>
+            </button>
+          </div>
+          <div id="setupCloudFields" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+            <div class="setup-field">
+              <label for="setupGroqKey">Clé API Groq (gratuite sur console.groq.com/keys — laisser vide pour conserver l'actuelle)</label>
+              <div style="display:flex;gap:6px;">
+                <input id="setupGroqKey" type="password" placeholder="Collez votre clé API Groq…" style="flex:1;" autocomplete="off" />
+                <button type="button" class="mini-btn approve" id="btnSetupTestGroq">✓ Tester</button>
+              </div>
+              <span id="setupGroqTestRes" style="font-family:var(--mono);font-size:10.5px;color:var(--muted);"></span>
+            </div>
+            <div class="setup-grid-2">
+              <div class="setup-field">
+                <label for="setupFishKey">Clé Fish Audio (optionnel)</label>
+                <input id="setupFishKey" type="password" placeholder="Clé API Fish Audio…" autocomplete="off" />
+              </div>
+              <div class="setup-field">
+                <label for="setupFishRef">ID de voix Fish (optionnel)</label>
+                <input id="setupFishRef" type="text" placeholder="Ex. ID voix clonée" />
+              </div>
+            </div>
+          </div>
+          <div id="setupLocalNote" class="setup-privacy-note" style="display:none;">
+            🔒 En mode 100 % hors-ligne, installez Ollama puis lancez <code>ollama pull qwen2.5:1.5b</code>. Vous pourrez activer Groq plus tard dans Paramètres.
+          </div>
+        </div>
+
+        <!-- Étape 3 : Galaxie 3D (Dossiers de documents) -->
+        <div class="setup-pane" data-setup-pane="3">
+          <h3>Connectez vos documents à la Galaxie 3D</h3>
+          <div class="setup-desc">Pytt indexe vos notes Markdown, PDF, Word et fichiers texte en constellations interactives 3D (ouvrables en externe en 1 clic).</div>
+          <div class="setup-choice-grid">
+            <button type="button" class="setup-choice selected" data-setup-galaxy="keep">
+              <div class="setup-choice-t">✨ Conserver la configuration actuelle</div>
+              <div class="setup-choice-s" id="setupGalaxyCurLbl">Dossier actuel inchangé.</div>
+            </button>
+            <button type="button" class="setup-choice" data-setup-galaxy="notes">
+              <div class="setup-choice-t">📁 Dossier Notes Pytt uniquement</div>
+              <div class="setup-choice-s">Démarrage léger avec vos notes et captures vocales Pytt.</div>
+            </button>
+            <button type="button" class="setup-choice" data-setup-galaxy="all_drives">
+              <div class="setup-choice-t">💻 PC complet (C: + D:)</div>
+              <div class="setup-choice-s">Indexe vos documents, dossiers projets et clients sur C: et D:.</div>
+            </button>
+            <button type="button" class="setup-choice" data-setup-galaxy="custom">
+              <div class="setup-choice-t">📂 Choisir un dossier précis…</div>
+              <div class="setup-choice-s" id="setupCustomDirLbl">Sélectionner un dossier via l'Explorateur Windows.</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Étape 4 : Micro, Démarrage & Lancement -->
+        <div class="setup-pane" data-setup-pane="4">
+          <h3>Micro &amp; dernières préférences</h3>
+          <div class="setup-desc">Par sécurité, le micro reste coupé par défaut jusqu'à ce que vous cliquiez sur <strong>🎙 Micro</strong> (ou <code>Alt+M</code>).</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="mini-btn approve" id="btnSetupTestMic">🎙 Tester mon micro (3 s)</button>
+            <div class="setup-vu-track"><div class="setup-vu-fill" id="setupMicVu"></div></div>
+            <span id="setupMicMsg" style="font-family:var(--mono);font-size:10.5px;color:var(--muted);">Prêt</span>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;margin-top:4px;">
+            <input type="checkbox" id="setupAutostartChk" />
+            <span>Lancer Pytt automatiquement au démarrage de Windows</span>
+          </label>
+          <div class="setup-privacy-note" id="setupFinalSummary">
+            ✅ Prêt à démarrer ! Vous pourrez tout modifier plus tard dans <strong>⚙ Paramètres</strong>.
+          </div>
+        </div>
+      </div>
+      <div class="setup-ftr">
+        <button type="button" class="mini-btn" id="btnSetupSkip">Passer</button>
+        <div style="display:flex;gap:7px;">
+          <button type="button" class="mini-btn" id="btnSetupPrev" style="display:none;">← Précédent</button>
+          <button type="button" class="mini-btn approve" id="btnSetupNext">Suivant →</button>
+          <button type="button" class="mini-btn approve" id="btnSetupFinish" style="display:none;">🚀 Lancer Pytt</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Slide-Over Settings Drawer (tout est rangé proprement en 4 onglets + contrôlable à la voix) -->
   <div class="settings-backdrop" id="settingsBackdrop"></div>
@@ -5243,6 +5542,7 @@
         `<label class="svc-chip" style="cursor:pointer;"><span class="svc-dot on"></span>📂 Importer (.md / .txt)<input type="file" id="userProfileFileInput" accept=".md,.txt,text/plain,text/markdown" style="display:none;" /></label>` +
         `<button type="button" class="svc-chip" id="btnToggleProfileEditor"><span class="svc-dot"></span>✏️ Éditer ici</button>` +
         `<button type="button" class="svc-chip" id="btnOpenProfileFile"><span class="svc-dot on"></span>📝 Ouvrir fichier</button>` +
+        `<button type="button" class="svc-chip" id="btnOpenSetupWizard"><span class="svc-dot on"></span>🧭 Assistant de config</button>` +
         `<button type="button" class="mini-btn reject" id="btnClearProfileFile">Effacer</button>` +
         `</div>` +
         `<div id="profileEditorWrap" style="display:none;margin-top:6px;">` +
@@ -5594,6 +5894,13 @@
         btnOpenProf.addEventListener("click", async () => {
           const r = await fetch("/profile/file/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then((x) => x.json());
           answerTextEl.textContent = r.reply || "Dossier ouvert.";
+        });
+      }
+      const btnOpenSetupW = settingsDrawerEl.querySelector("#btnOpenSetupWizard");
+      if (btnOpenSetupW) {
+        btnOpenSetupW.addEventListener("click", () => {
+          closeSettingsDrawer();
+          if (typeof openSetupWizard === "function") openSetupWizard();
         });
       }
       const btnClearProf = settingsDrawerEl.querySelector("#btnClearProfileFile");
@@ -8792,6 +9099,234 @@
     window.addEventListener("keydown", unlockAudioOnlyOnce, { once: true });
 
     // =========================================================================
+    // FIRST-RUN ONBOARDING / SETUP WIZARD CONTROLLER
+    // =========================================================================
+    const setupModalEl = document.getElementById("setupWizardModal");
+    let setupStep = 1;
+    let setupMode = "cloud";
+    let setupGalaxyScope = "keep";
+    let setupCustomDir = "";
+    let setupImportedMd = "";
+    let setupMicTestStop = null;
+
+    function renderSetupStep() {
+      if (!setupModalEl) return;
+      setupModalEl.querySelectorAll(".setup-step-pill").forEach((pill) => {
+        const s = Number(pill.dataset.step || 1);
+        pill.classList.toggle("active", s === setupStep);
+        pill.classList.toggle("done", s < setupStep);
+      });
+      setupModalEl.querySelectorAll(".setup-pane").forEach((pane) => {
+        pane.classList.toggle("active", Number(pane.dataset.setupPane || 1) === setupStep);
+      });
+      const prevBtn = document.getElementById("btnSetupPrev");
+      const nextBtn = document.getElementById("btnSetupNext");
+      const finBtn = document.getElementById("btnSetupFinish");
+      if (prevBtn) prevBtn.style.display = setupStep > 1 ? "" : "none";
+      if (nextBtn) nextBtn.style.display = setupStep < 4 ? "" : "none";
+      if (finBtn) finBtn.style.display = setupStep === 4 ? "" : "none";
+    }
+
+    function openSetupWizard() {
+      if (!setupModalEl) return;
+      setupStep = 1;
+      setupImportedMd = "";
+      const impSt = document.getElementById("setupImportStatus");
+      if (impSt) impSt.textContent = "";
+      const uName = document.getElementById("setupUserName");
+      const uTone = document.getElementById("setupTone");
+      const gCur = document.getElementById("setupGalaxyCurLbl");
+      const autoChk = document.getElementById("setupAutostartChk");
+      if (uName && currentPrefs && currentPrefs.user_name) uName.value = currentPrefs.user_name;
+      if (uTone && currentPrefs && currentPrefs.tone) uTone.value = currentPrefs.tone;
+      if (gCur && notesDirLabelEl) gCur.textContent = `Actuel : ${notesDirLabelEl.textContent || "./notes"}`;
+      if (autoChk) autoChk.checked = !!currentAutostartEnabled;
+      renderSetupStep();
+      setupModalEl.classList.add("open");
+    }
+
+    function closeSetupWizard() {
+      if (typeof setupMicTestStop === "function") { setupMicTestStop(); setupMicTestStop = null; }
+      if (setupModalEl) setupModalEl.classList.remove("open");
+    }
+
+    if (setupModalEl) {
+      document.getElementById("btnSetupClose").addEventListener("click", closeSetupWizard);
+      document.getElementById("btnSetupPrev").addEventListener("click", () => {
+        if (setupStep > 1) { setupStep--; renderSetupStep(); }
+      });
+      document.getElementById("btnSetupNext").addEventListener("click", () => {
+        if (setupStep < 4) { setupStep++; renderSetupStep(); }
+      });
+      document.getElementById("btnSetupSkip").addEventListener("click", async () => {
+        closeSetupWizard();
+        try {
+          await fetch("/setup/complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ skip: true }),
+          });
+          if (currentPrefs) currentPrefs.setup_completed = true;
+        } catch (_e) {}
+      });
+
+      const profFileInp = document.getElementById("setupProfileFileInput");
+      if (profFileInp) {
+        profFileInp.addEventListener("change", async () => {
+          const f = profFileInp.files && profFileInp.files[0];
+          if (!f) return;
+          setupImportedMd = await f.text();
+          const kb = (setupImportedMd.length / 1024).toFixed(1);
+          const impSt = document.getElementById("setupImportStatus");
+          if (impSt) impSt.textContent = `✓ ${f.name} chargé (${kb} Ko)`;
+        });
+      }
+
+      setupModalEl.querySelectorAll("[data-setup-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setupMode = btn.dataset.setupMode || "cloud";
+          setupModalEl.querySelectorAll("[data-setup-mode]").forEach((b) => b.classList.toggle("selected", b === btn));
+          const cf = document.getElementById("setupCloudFields");
+          const ln = document.getElementById("setupLocalNote");
+          if (cf) cf.style.display = setupMode === "cloud" ? "flex" : "none";
+          if (ln) ln.style.display = setupMode === "local" ? "block" : "none";
+        });
+      });
+
+      const btnTestGroq = document.getElementById("btnSetupTestGroq");
+      if (btnTestGroq) {
+        btnTestGroq.addEventListener("click", async () => {
+          const k = (document.getElementById("setupGroqKey").value || "").trim();
+          const resEl = document.getElementById("setupGroqTestRes");
+          if (!k) { if (resEl) { resEl.style.color = "var(--warn)"; resEl.textContent = "Collez d'abord votre clé API Groq…"; } return; }
+          if (resEl) { resEl.style.color = "var(--muted)"; resEl.textContent = "Test en cours…"; }
+          try {
+            const r = await fetch("/setup/test-groq", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ api_key: k }),
+            }).then((x) => x.json());
+            if (resEl) {
+              resEl.style.color = r.ok ? "var(--accent-2)" : "var(--danger)";
+              resEl.textContent = r.ok ? `✓ ${r.reply}` : `✗ ${r.error || "Clé refusée"}`;
+            }
+          } catch (err) {
+            if (resEl) { resEl.style.color = "var(--danger)"; resEl.textContent = `✗ ${err.message}`; }
+          }
+        });
+      }
+
+      setupModalEl.querySelectorAll("[data-setup-galaxy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          setupGalaxyScope = btn.dataset.setupGalaxy || "keep";
+          setupModalEl.querySelectorAll("[data-setup-galaxy]").forEach((b) => b.classList.toggle("selected", b === btn));
+          if (setupGalaxyScope === "custom") {
+            const r = await fetch("/notes/pick-folder", { method: "POST", body: "{}" }).then((x) => x.json()).catch(() => null);
+            if (r && r.ok && r.notes_dir) {
+              setupCustomDir = r.notes_dir;
+              const lbl = document.getElementById("setupCustomDirLbl");
+              if (lbl) lbl.textContent = `✓ ${r.notes_dir}`;
+              if (r.graph) replaceGalaxyData(r.graph, r.notes_dir);
+              setupGalaxyScope = "keep"; // already applied!
+            }
+          }
+        });
+      });
+
+      const btnTestMic = document.getElementById("btnSetupTestMic");
+      if (btnTestMic) {
+        btnTestMic.addEventListener("click", async () => {
+          if (typeof setupMicTestStop === "function") { setupMicTestStop(); setupMicTestStop = null; return; }
+          const vu = document.getElementById("setupMicVu");
+          const msg = document.getElementById("setupMicMsg");
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const ac = new (window.AudioContext || window.webkitAudioContext)();
+            const src = ac.createMediaStreamSource(stream);
+            const an = ac.createAnalyser();
+            an.fftSize = 256;
+            src.connect(an);
+            const buf = new Uint8Array(an.fftSize);
+            let alive = true;
+            if (msg) msg.textContent = "Parlez…";
+            const tick = () => {
+              if (!alive) return;
+              an.getByteTimeDomainData(buf);
+              let s = 0;
+              for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; }
+              const pct = Math.min(100, Math.max(4, Math.round(Math.sqrt(s / buf.length) * 450)));
+              if (vu) vu.style.width = `${pct}%`;
+              requestAnimationFrame(tick);
+            };
+            tick();
+            const stopFn = () => {
+              alive = false;
+              try { stream.getTracks().forEach((t) => t.stop()); } catch (_e) {}
+              try { ac.close(); } catch (_e) {}
+              if (vu) vu.style.width = "2%";
+              if (msg) msg.textContent = "✓ Micro OK";
+            };
+            setupMicTestStop = stopFn;
+            setTimeout(() => { if (setupMicTestStop === stopFn) { stopFn(); setupMicTestStop = null; } }, 3200);
+          } catch (err) {
+            if (msg) msg.textContent = `Refusé (${err.message})`;
+          }
+        });
+      }
+
+      document.getElementById("btnSetupFinish").addEventListener("click", async () => {
+        const finBtn = document.getElementById("btnSetupFinish");
+        finBtn.disabled = true;
+        finBtn.textContent = "Application…";
+        try {
+          const payload = {
+            user_name: (document.getElementById("setupUserName").value || "").trim(),
+            city: (document.getElementById("setupUserCity").value || "").trim(),
+            role: (document.getElementById("setupUserRole").value || "").trim(),
+            tone: document.getElementById("setupTone").value || "majordome",
+            projects: (document.getElementById("setupUserProjects").value || "").trim(),
+            profile_markdown: setupImportedMd,
+            mode: setupMode,
+            groq_key: (document.getElementById("setupGroqKey").value || "").trim(),
+            fish_key: (document.getElementById("setupFishKey").value || "").trim(),
+            fish_ref_id: (document.getElementById("setupFishRef").value || "").trim(),
+            galaxy_scope: setupGalaxyScope,
+            custom_dir: setupCustomDir,
+            autostart: !!document.getElementById("setupAutostartChk").checked,
+          };
+          const r = await fetch("/setup/complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          }).then((x) => x.json());
+          if (r && r.ok && r.status) {
+            const st = r.status;
+            if (st.prefs) applyPrefsState(st.prefs);
+            if (st.user_profile) currentUserProfileMeta = st.user_profile;
+            applyOnlineState(!!st.online_tools);
+            updateRuntimeBadge(st.brain_key, st.model, st.active_voice, { forceShow: true });
+            renderDashBrainAndStatus();
+            if (setupGalaxyScope === "notes" || setupGalaxyScope === "all_drives") {
+              const ng = await fetch("/notes/graph").then((x) => x.json()).catch(() => null);
+              if (ng && ng.ok && ng.graph) replaceGalaxyData(ng.graph, ng.notes_dir || null);
+            }
+            closeSetupWizard();
+            const msg = r.reply || "Pytt est configuré et prêt !";
+            answerTextEl.textContent = msg;
+            updateSubtitle(msg);
+          } else {
+            answerTextEl.textContent = (r && r.reply) || "Erreur de configuration.";
+          }
+        } catch (err) {
+          answerTextEl.textContent = `Erreur de configuration : ${err.message}`;
+        } finally {
+          finBtn.disabled = false;
+          finBtn.textContent = "🚀 Lancer Pytt";
+        }
+      });
+    }
+
+    // =========================================================================
     // BOOT SEQUENCE & TEST HOOKS
     // =========================================================================
     setDashboardMode(currentDashboardMode);
@@ -8934,8 +9469,16 @@
       setStatus("idle", IS_MUTED ? "Mode muet (?mute=1)" : "Micro en pause — cliquez « 🎙 Micro » pour parler");
       renderDashBrainAndStatus();
 
-      answerTextEl.textContent = "Bonjour, monsieur.";
-      await speakText("Bonjour, monsieur.");
+      // Ouvrir automatiquement l'Assistant de configuration au 1er lancement sur un nouveau PC (ou si ?setup=1)
+      const forceSetup = new URLSearchParams(window.location.search).get("setup") === "1";
+      if (forceSetup || (!IS_MUTED && currentPrefs && currentPrefs.setup_completed === false)) {
+        openSetupWizard();
+      }
+
+      answerTextEl.textContent = (currentPrefs && currentPrefs.user_name)
+        ? `Bonjour ${currentPrefs.user_name}.`
+        : "Bonjour, monsieur.";
+      await speakText(answerTextEl.textContent);
       await reportBrowserResources();
     }
 

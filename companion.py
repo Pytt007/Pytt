@@ -28,13 +28,15 @@ from typing import Any
 
 from PIL import Image, ImageFilter
 
-ROOT_DIR = Path(__file__).resolve().parent
-VIEWER_DIR = ROOT_DIR / "viewer"
+import paths as pytt_paths
+
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+VIEWER_DIR = pytt_paths.VIEWER_DIR
 LOGO_PNG_PATH = VIEWER_DIR / "pytt-logo.png"
 LOGO_ICO_PATH = VIEWER_DIR / "pytt.ico"
-PROFILE_DIR = ROOT_DIR / ".cache" / "companion-profile"
-APP_PROFILE_DIR = ROOT_DIR / ".cache" / "pytt-app-profile"
-POS_FILE = ROOT_DIR / ".cache" / "companion-pos.json"
+PROFILE_DIR = pytt_paths.CACHE_DIR / "companion-profile"
+APP_PROFILE_DIR = pytt_paths.CACHE_DIR / "pytt-app-profile"
+POS_FILE = pytt_paths.CACHE_DIR / "companion-pos.json"
 
 SERVER_URL = "http://127.0.0.1:4700"
 COMPANION_CTRL_HOST = "127.0.0.1"
@@ -723,12 +725,19 @@ class CompanionManager:
         env.setdefault("OLLAMA_VULKAN", "0")
         env.setdefault("OLLAMA_INTEL_GPU", "0")
         try:
-            py_exe = sys.executable
-            pyw = Path(py_exe).with_name("pythonw.exe")
-            exe = str(pyw) if pyw.exists() else py_exe
+            frozen_app = pytt_paths.EXE_DIR / "Pytt.exe"
+            if pytt_paths.IS_FROZEN and frozen_app.exists():
+                cmd = [str(frozen_app), "--server-only"]
+                cwd = str(pytt_paths.EXE_DIR)
+            else:
+                py_exe = sys.executable
+                pyw = Path(py_exe).with_name("pythonw.exe")
+                exe = str(pyw) if pyw.exists() else py_exe
+                cmd = [exe, str(ROOT_DIR / "server.py")]
+                cwd = str(ROOT_DIR)
             subprocess.Popen(
-                [exe, str(ROOT_DIR / "server.py")],
-                cwd=str(ROOT_DIR),
+                cmd,
+                cwd=cwd,
                 env=env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -995,6 +1004,20 @@ def _already_running() -> bool:
 
 
 def main() -> int:
+    pytt_paths.ensure_user_dirs()
+    if sys.stdout is None or sys.stderr is None:
+        try:
+            log_fh = open(pytt_paths.CACHE_DIR / "pytt-companion.log", "a", encoding="utf-8", errors="replace")
+            if sys.stdout is None:
+                sys.stdout = log_fh
+            if sys.stderr is None:
+                sys.stderr = log_fh
+        except Exception:
+            devnull = open(os.devnull, "w", encoding="utf-8")
+            if sys.stdout is None:
+                sys.stdout = devnull
+            if sys.stderr is None:
+                sys.stderr = devnull
     # Single-instance guard: if already running, make sure the floating logo is visible
     if _already_running():
         try:

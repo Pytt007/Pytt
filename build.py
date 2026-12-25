@@ -18,10 +18,12 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent
-DEFAULT_NOTES_DIR = ROOT_DIR / "notes"
-DEFAULT_OUTPUT_FILE = ROOT_DIR / "viewer" / "graph-data.js"
-DOC_CACHE_FILE = ROOT_DIR / ".cache" / "doc_text_cache.json"
+import paths as pytt_paths
+
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+DEFAULT_NOTES_DIR = pytt_paths.NOTES_DIR_DEFAULT
+DEFAULT_OUTPUT_FILE = pytt_paths.GRAPH_DATA_PATH
+DOC_CACHE_FILE = pytt_paths.CACHE_DIR / "doc_text_cache.json"
 WIKILINK_RE = re.compile(r"\[\[([^\[\]]+)\]\]")
 SUPPORTED_NOTE_EXTS = {".md", ".markdown", ".txt", ".docx", ".pdf"}
 SKIP_DIRS = {

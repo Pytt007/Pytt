@@ -23,11 +23,12 @@ from pathlib import Path
 from typing import Any
 
 import netwatch
+import paths as pytt_paths
 
-ROOT_DIR = Path(__file__).resolve().parent
-CACHE_DIR = ROOT_DIR / ".cache" / "tts"
-PIPER_EXE = ROOT_DIR / "models" / "piper" / "bin" / "piper" / "piper.exe"
-PIPER_MODEL = ROOT_DIR / "models" / "piper" / "voices" / "fr_FR-tom-medium.onnx"
+ROOT_DIR = pytt_paths.APP_DATA_DIR
+CACHE_DIR = pytt_paths.TTS_CACHE_DIR
+PIPER_EXE = pytt_paths.MODELS_DIR / "piper" / "bin" / "piper" / "piper.exe"
+PIPER_MODEL = pytt_paths.MODELS_DIR / "piper" / "voices" / "fr_FR-tom-medium.onnx"
 PIPER_VOICE_NAME = "piper-tom"
 MAX_TTS_CHARS = 600
 KEEPALIVE_IDLE_SECONDS = 600  # 10 minutes
