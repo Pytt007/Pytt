@@ -1,0 +1,26 @@
+Pinned local vendor libraries for Jarvis 3D Galaxy & Hand Gesture Viewer (no CDN at runtime)
+Updated: 2026-12-24
+
+1. 3d-force-graph
+   Version: 1.73.4
+   Local file: viewer/vendor/3d-force-graph.min.js
+   Source URL: https://unpkg.com/3d-force-graph@1.73.4/dist/3d-force-graph.min.js
+
+2. three
+   Version: 0.167.1
+   Local file: viewer/vendor/three.module.min.js
+   Source URL: https://unpkg.com/three@0.167.1/build/three.module.min.js
+
+3. @mediapipe/tasks-vision (21-landmark local hand gesture tracker)
+   Version: 0.10.18
+   Local files:
+     - viewer/vendor/mediapipe/vision_bundle.mjs
+     - viewer/vendor/mediapipe/wasm/vision_wasm_internal.js
+     - viewer/vendor/mediapipe/wasm/vision_wasm_internal.wasm
+     - viewer/vendor/mediapipe/wasm/vision_wasm_nosimd_internal.js
+     - viewer/vendor/mediapipe/wasm/vision_wasm_nosimd_internal.wasm
+     - viewer/vendor/mediapipe/hand_landmarker.task
+   Source URLs:
+     - https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs
+     - https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm/
+     - https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pytt Companion</title>
+  <link rel="icon" type="image/png" href="/pytt-logo.png?v=2" />
+  <link rel="icon" type="image/x-icon" href="/pytt.ico?v=2" />
+  <style>
+    :root {
+      --bg: #040914;
+      --panel: rgba(9, 15, 30, 0.96);
+      --border: rgba(86, 194, 255, 0.34);
+      --text: #edf4ff;
+      --muted: #8ea5ca;
+      --accent: #56c2ff;
+      --accent-2: #6ef7c8;
+      --orb-core: #bff0ff;
+      --orb-glow: #22b8ff;
+      --warn: #ffb85c;
+      --danger: #ff6b7a;
+      --mono: "Cascadia Mono", "Consolas", monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 18% 0%, #0d1d3a 0%, #050a16 62%, #03060d 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(86, 194, 255, 0.35);
+      border-radius: 999px;
+    }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 10px 12px;
+      gap: 8px;
+    }
+
+    /* Main compact floating command bar */
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 11px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 22px color-mix(in srgb, var(--orb-glow) 18%, transparent);
+    }
+
+    /* Animated mini Pytt head logo */
+    .mini-orb {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .mini-orb:hover { transform: scale(1.08); }
+    .mini-orb-img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(2px 0 6px rgba(56, 204, 255, 0.55)) drop-shadow(-2px 0 5px rgba(255, 174, 72, 0.35));
+      transform: scale(var(--orb-scale, 1));
+      transition: transform 0.08s ease-out;
+    }
+    .mini-orb.thinking .mini-orb-img { animation: thinkingPulse 1.1s ease-in-out infinite alternate; }
+    .mini-orb.speaking .mini-orb-img { animation: pulse 0.52s ease-in-out infinite alternate; }
+    .mini-orb.listening .mini-orb-img { filter: drop-shadow(0 0 11px var(--accent-2)); }
+
+    @keyframes thinkingPulse {
+      from {
+        transform: scale(0.96);
+        filter: drop-shadow(2px 0 8px rgba(56, 204, 255, 0.55)) drop-shadow(-2px 0 6px rgba(255, 174, 72, 0.40));
+      }
+      to {
+        transform: scale(1.08);
+        filter: drop-shadow(3px 0 14px rgba(80, 226, 255, 0.92)) drop-shadow(-3px 0 12px rgba(255, 192, 88, 0.72));
+      }
+    }
+    @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.12); } }
+
+    .input-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .cmd-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cmd-form input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 14.5px;
+      padding: 2px 2px;
+    }
+    .cmd-form input::placeholder { color: #768eb5; }
+
+    .sub-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .s-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .sub-status[data-state="listening"] .s-dot { background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+    .sub-status[data-state="thinking"] .s-dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+    .sub-status[data-state="speaking"] .s-dot { background: #b18cff; box-shadow: 0 0 8px #b18cff; }
+
+    .vu {
+      width: 34px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: none;
+    }
+    .vu.active { display: inline-block; }
+    .vu-fill {
+      height: 100%;
+      width: 6%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.06s linear;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .ico-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(125, 175, 255, 0.24);
+      background: rgba(20, 34, 60, 0.72);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .ico-btn:hover { border-color: var(--accent); background: rgba(40, 68, 114, 0.88); transform: translateY(-1px); }
+    .ico-btn.active {
+      border-color: var(--accent-2);
+      background: rgba(110, 247, 200, 0.18);
+      color: var(--accent-2);
+    }
+    .ico-btn.stop {
+      display: none;
+      border-color: rgba(255, 107, 122, 0.55);
+      background: rgba(255, 107, 122, 0.2);
+      color: #ffb8c0;
+    }
+    .ico-btn.stop.visible { display: inline-flex; }
+    .ico-btn.send {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #03111d;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Compact reply area */
+    .reply-card {
+      flex: 1;
+      min-height: 0;
+      background: rgba(7, 12, 24, 0.88);
+      border: 1px solid rgba(125, 175, 255, 0.2);
+      border-radius: 14px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      user-select: text;
+    }
+
+    .reply-text {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: #eef5ff;
+      white-space: pre-wrap;
+    }
+
+    .reply-meta {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .kbd-hint { opacity: 0.78; }
+    .mute-tag {
+      display: none;
+      color: var(--warn);
+      font-weight: 600;
+    }
+    .mute-tag.active { display: inline; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="bar">
+      <div class="mini-orb" id="miniOrb" title="Ouvrir Pytt (interface complète)">
+        <img src="/pytt-logo.png?v=2" alt="Pytt" class="mini-orb-img" id="miniOrbCore" />
+      </div>
+
+      <div class="input-wrap">
+        <form class="cmd-form" id="cmdForm" autocomplete="off">
+          <input
+            id="cmdInput"
+            type="text"
+            placeholder="Parlez ou écrivez à Pytt… (ex. « Ouvre ChatGPT », « Décris mon écran »)"
+            aria-label="Commande Pytt Companion"
+            autofocus
+          />
+        </form>
+        <div class="sub-status" id="subStatus" data-state="idle">
+          <span class="s-dot"></span>
+          <span class="vu" id="vuMeter"><span class="vu-fill" id="vuFill"></span></span>
+          <span id="statusLabel">Pytt Companion prêt</span>
+          <span class="mute-tag" id="muteTag">· MUET</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="ico-btn" id="btnMic" title="Micro actif / pause">🎙</button>
+        <button type="button" class="ico-btn stop" id="btnStop" title="Couper la parole">■</button>
+        <button type="button" class="ico-btn" id="btnVision" title="Analyser l'écran derrière Pytt">👁</button>
+        <button type="button" class="ico-btn" id="btnGalaxy" title="Ouvrir la Galaxie 3D complète">🌌</button>
+        <button type="button" class="ico-btn send" id="btnSend" title="Envoyer">↵</button>
+        <button type="button" class="ico-btn" id="btnHide" title="Masquer (Ctrl+Espace pour réafficher)">—</button>
+      </div>
+    </div>
+
+    <div class="reply-card" id="replyCard">
+      <div class="reply-text" id="replyText">Pytt Companion est prêt, monsieur. Parlez directement ou tapez une commande.</div>
+      <div class="reply-meta">
+        <span id="metaBrain">PYTT · Groq & Fish Audio</span>
+        <span class="kbd-hint">Ctrl+Espace : afficher/masquer · Échap : replier</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SILENCE_MS = 820;
+    const MIN_UTTERANCE_MS = 340;
+    const SPEECH_THRESHOLD = 0.016;
+    const SPEAKING_INTERRUPT_THRESHOLD = 0.11;
+    const POST_SPEECH_COOLDOWN_MS = 1200;
+    const PRE_ROLL_CHUNKS = 8;
+    const TARGET_SAMPLE_RATE = 16000;
+    const IS_MUTED = new URLSearchParams(window.location.search).get("mute") === "1";
+
+    const miniOrbEl = document.getElementById("miniOrb");
+    const miniOrbCoreEl = document.getElementById("miniOrbCore");
+    const cmdForm = document.getElementById("cmdForm");
+    const cmdInput = document.getElementById("cmdInput");
+    const subStatusEl = document.getElementById("subStatus");
+    const statusLabelEl = document.getElementById("statusLabel");
+    const vuMeterEl = document.getElementById("vuMeter");
+    const vuFillEl = document.getElementById("vuFill");
+    const btnMic = document.getElementById("btnMic");
+    const btnStop = document.getElementById("btnStop");
+    const btnVision = document.getElementById("btnVision");
+    const btnGalaxy = document.getElementById("btnGalaxy");
+    const btnSend = document.getElementById("btnSend");
+    const btnHide = document.getElementById("btnHide");
+    const replyTextEl = document.getElementById("replyText");
+    const metaBrainEl = document.getElementById("metaBrain");
+
+    if (IS_MUTED) document.getElementById("muteTag").classList.add("active");
+
+    let voiceModePref = "fish";
+    let backgroundWakeEnabled = true;
+    let assistantNameLower = "pytt";
+    let isSpeaking = false;
+    let playbackEpoch = 0;
+    let currentAudioEl = null;
+    let handsFreeEnabled = false;
+    let micMutedByUser = false;
+    let audioCtx = null;
+    let micStream = null;
+    let micProcessor = null;
+    let noiseFloor = 0.005;
+    let utteranceActive = false;
+    let utteranceStartMs = 0;
+    let lastLoudMs = 0;
+    let utterancePeakRms = 0;
+    let pcmChunks = [];
+    let lastSpeechEndTs = 0;
+    let voiceBusy = false;
+
+    function setState(state, text) {
+      subStatusEl.dataset.state = state;
+      statusLabelEl.textContent = text;
+      miniOrbEl.classList.toggle("listening", state === "listening");
+      miniOrbEl.classList.toggle("thinking", state === "thinking");
+      miniOrbEl.classList.toggle("speaking", state === "speaking");
+    }
+
+    function applyTheme(up) {
+      if (!up || !up.theme) return;
+      const th = up.theme;
+      const s = document.documentElement.style;
+      s.setProperty("--accent", th.accent);
+      s.setProperty("--accent-2", th.accent2);
+      s.setProperty("--orb-core", th.orb_core);
+      s.setProperty("--orb-glow", th.orb_glow);
+    }
+
+    function pickFrenchVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const vs = window.speechSynthesis.getVoices() || [];
+      return vs.find((v) => v.lang && v.lang.toLowerCase().startsWith("fr")) || vs[0] || null;
+    }
+
+    function playOneAudioSlot(chunkResult, epoch) {
+      if (IS_MUTED || epoch !== playbackEpoch) return Promise.resolve();
+      if (chunkResult.mode === "audio" && chunkResult.blobUrl) {
+        return new Promise((resolve) => {
+          const audio = new Audio(chunkResult.blobUrl);
+          currentAudioEl = audio;
+          const done = () => {
+            if (currentAudioEl === audio) currentAudioEl = null;
+            URL.revokeObjectURL(chunkResult.blobUrl);
+            resolve();
+          };
+          audio.onended = done;
+          audio.onerror = done;
+          audio.play().catch(done);
+        });
+      }
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) return resolve();
+        try {
+          const u = new SpeechSynthesisUtterance(chunkResult.text);
+          const v = pickFrenchVoice();
+          if (v) u.voice = v;
+          u.lang = (v && v.lang) || "fr-FR";
+          u.onend = resolve;
+          u.onerror = resolve;
+          window.speechSynthesis.speak(u);
+        } catch (_e) { resolve(); }
+      });
+    }
+
+    function stopSpeaking() {
+      playbackEpoch++;
+      if (currentAudioEl) {
+        try { currentAudioEl.pause(); currentAudioEl.currentTime = 0; } catch (_e) {}
+        currentAudioEl = null;
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (_e) {}
+      }
+      isSpeaking = false;
+      btnStop.classList.remove("visible");
+      setState(handsFreeEnabled ? "listening" : "idle", handsFreeEnabled ? "Micro actif — parlez librement…" : "Pytt Companion prêt");
+    }
+
+    async function speakText(text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      stopSpeaking();
+      const myEpoch = ++playbackEpoch;
+      isSpeaking = true;
+      if (!IS_MUTED) btnStop.classList.add("visible");
+      setState("speaking", IS_MUTED ? "Réponse prête (muet)" : "Pytt parle…");
+
+      let chunk = { mode: "browser", text: clean };
+      if (voiceModePref !== "browser" && !IS_MUTED) {
+        try {
+          const resp = await fetch("/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: clean }),
+          });
+          const ctype = resp.headers.get("Content-Type") || "";
+          if (resp.ok && ctype.startsWith("audio/")) {
+            chunk = { mode: "audio", blobUrl: URL.createObjectURL(await resp.blob()), text: clean };
+          }
+        } catch (_e) {}
+      }
+      await playOneAudioSlot(chunk, myEpoch);
+      if (myEpoch === playbackEpoch) {
+        isSpeaking = false;
+        lastSpeechEndTs = performance.now();
+        btnStop.classList.remove("visible");
+        setState(handsFreeEnabled ? "listening" : "idle", handsFreeEnabled ? "Micro actif — parlez librement…" : "Pytt Companion prêt");
+      }
+    }
+
+    async function askPytt(question) {
+      const q = String(question || "").trim();
+      if (!q) return;
+      setState("thinking", "Pytt réfléchit…");
+      try {
+        const resp = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q }),
+        });
+        const data = await resp.json();
+        replyTextEl.textContent = data.answer || "Fait, monsieur.";
+        const srcs = Array.isArray(data.sources) ? data.sources.map((s) => s.label).filter(Boolean) : [];
+        if (data.brain_key && data.model) {
+          const sec = typeof data.seconds === "number" ? ` · ${data.seconds.toFixed(2)} s` : "";
+          const srcTxt = srcs.length ? ` · Sources: ${srcs.slice(0, 3).join(", ")}` : "";
+          metaBrainEl.textContent = `${assistantNameLower.toUpperCase()} · ${data.brain_key} (${data.model})${sec}${srcTxt}`;
+        }
+        if (data.ui_action && data.ui_action.type === "upgrades_update" && data.ui_action.upgrades) {
+          applyTheme(data.ui_action.upgrades);
+        }
+        await speakText(data.answer || "");
+      } catch (err) {
+        replyTextEl.textContent = `Erreur serveur Pytt : ${err.message}`;
+        setState("idle", "Serveur injoignable");
+      }
+    }
+
+    async function askVisionBehindCompanion() {
+      setState("thinking", "Capture de l'écran derrière Pytt…");
+      try {
+        const resp = await fetch("/companion/vision", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: cmdInput.value.trim() || "Décris brièvement ce qui est affiché à l'écran et aide-moi si besoin." }),
+        });
+        cmdInput.value = "";
+        const data = await resp.json();
+        replyTextEl.textContent = data.reply || "Analyse terminée, monsieur.";
+        await speakText(replyTextEl.textContent);
+      } catch (err) {
+        replyTextEl.textContent = `Erreur vision : ${err.message}`;
+        setState("idle", "Vision indisponible");
+      }
+    }
+
+    function downsampleTo16k(float32Buffer, inputRate) {
+      if (inputRate === TARGET_SAMPLE_RATE) return float32Buffer;
+      const ratio = inputRate / TARGET_SAMPLE_RATE;
+      const len = Math.max(1, Math.round(float32Buffer.length / ratio));
+      const out = new Float32Array(len);
+      let o = 0, b = 0;
+      while (o < len) {
+        const nb = Math.round((o + 1) * ratio);
+        let acc = 0, cnt = 0;
+        for (let i = b; i < nb && i < float32Buffer.length; i++) { acc += float32Buffer[i]; cnt++; }
+        out[o++] = cnt ? acc / cnt : 0;
+        b = nb;
+      }
+      return out;
+    }
+
+    function encodeWav16k(chunks, rate) {
+      let total = 0;
+      for (const c of chunks) total += c.length;
+      const merged = new Float32Array(total);
+      let off = 0;
+      for (const c of chunks) { merged.set(c, off); off += c.length; }
+      const samples = downsampleTo16k(merged, rate);
+      const buf = new ArrayBuffer(44 + samples.length * 2);
+      const v = new DataView(buf);
+      const ws = (p, s) => { for (let i = 0; i < s.length; i++) v.setUint8(p + i, s.charCodeAt(i)); };
+      ws(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true);
+      ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, TARGET_SAMPLE_RATE, true); v.setUint32(28, TARGET_SAMPLE_RATE * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      ws(36, "data"); v.setUint32(40, samples.length * 2, true);
+      for (let i = 0, p = 44; i < samples.length; i++, p += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        v.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return new Blob([buf], { type: "audio/wav" });
+    }
+
+    async function handleVoiceClip(wavBlob, duringSpeech, fromBackground = false) {
+      if (voiceBusy && !duringSpeech) return;
+      voiceBusy = true;
+      try {
+        if (!duringSpeech && !fromBackground) setState("thinking", "Transcription…");
+        const resp = await fetch("/hear?mode=large", {
+          method: "POST",
+          headers: { "Content-Type": "audio/wav" },
+          body: wavBlob,
+        });
+        const data = await resp.json();
+        const text = String(data.text || "").trim();
+        if (duringSpeech) {
+          if (/\b(stop|attends|arrete|silence|tais)\b/i.test(text)) stopSpeaking();
+          return;
+        }
+        if (!text || text.length < 2) {
+          setState("listening", "Micro actif — parlez librement…");
+          return;
+        }
+        // When hidden in background (#1): ONLY respond if user called assistant by name ("Pytt, ...")!
+        if (fromBackground) {
+          const norm = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          const wakeRe = new RegExp(`(?:^|\\b)(?:hey\\s+|eh\\s+|dis\\s+|ok\\s+|salut\\s+)?(?:${assistantNameLower}|pytt|pit|pitt|pite|pyt)\\b[\\s,!?.:-]*(.*)$`, "i");
+          const m = norm.match(wakeRe);
+          if (!m) return;
+          const cmd = (m[1] || "").trim();
+          if (!cmd) {
+            await speakText("Oui, monsieur ?");
+            return;
+          }
+          await askPytt(cmd);
+          return;
+        }
+        const stripped = text.replace(/^(?:hey\s+|eh\s+|dis\s+|ok\s+|salut\s+)?(?:pytt|pit|pitt|pite|pyt)[\s,!?.:-]*/i, "").trim() || text;
+        setState("thinking", `Entendu : « ${stripped} »`);
+        await askPytt(stripped);
+      } catch (_e) {
+        setState("listening", "Micro actif — parlez librement…");
+      } finally {
+        voiceBusy = false;
+      }
+    }
+
+    async function startMic() {
+      if (IS_MUTED || handsFreeEnabled) return;
+      try {
+        const savedId = localStorage.getItem("pytt_mic_id") || "";
+        const constraints = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+        if (savedId) constraints.deviceId = { ideal: savedId };
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: constraints });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch (_e) {} }
+        const src = audioCtx.createMediaStreamSource(micStream);
+        micProcessor = audioCtx.createScriptProcessor(2048, 1, 1);
+        noiseFloor = 0.005;
+        let preRollChunks = [];
+
+        micProcessor.onaudioprocess = (ev) => {
+          if (!handsFreeEnabled) return;
+          if (document.hidden && !backgroundWakeEnabled) return;
+          const copy = new Float32Array(ev.inputBuffer.getChannelData(0));
+          let sum = 0;
+          for (let i = 0; i < copy.length; i++) sum += copy[i] * copy[i];
+          const rms = Math.sqrt(sum / copy.length);
+
+          miniOrbCoreEl.style.setProperty("--orb-scale", (1 + Math.min(0.28, rms * 3.8)).toFixed(3));
+          vuFillEl.style.width = `${Math.max(5, Math.min(100, Math.round(rms * 900)))}%`;
+
+          const now = performance.now();
+          if (!isSpeaking && (now - lastSpeechEndTs) < POST_SPEECH_COOLDOWN_MS) {
+            preRollChunks = [];
+            return;
+          }
+          if (!utteranceActive) {
+            if (isSpeaking) preRollChunks = [];
+            else {
+              preRollChunks.push(copy);
+              if (preRollChunks.length > PRE_ROLL_CHUNKS) preRollChunks.shift();
+            }
+          }
+          if (!utteranceActive && !isSpeaking && rms < 0.05) noiseFloor = noiseFloor * 0.95 + rms * 0.05;
+          const dyn = Math.max(SPEECH_THRESHOLD, Math.min(0.065, noiseFloor * 2.5 + 0.009));
+          const thr = isSpeaking ? SPEAKING_INTERRUPT_THRESHOLD : dyn;
+
+          if (rms >= thr) {
+            if (!utteranceActive) {
+              utteranceActive = true;
+              utteranceStartMs = now;
+              utterancePeakRms = rms;
+              pcmChunks = isSpeaking ? [] : preRollChunks.slice();
+              preRollChunks = [];
+              if (!isSpeaking) setState("listening", "Voix détectée…");
+            } else if (rms > utterancePeakRms) {
+              utterancePeakRms = rms;
+            }
+            lastLoudMs = now;
+            pcmChunks.push(copy);
+          } else if (utteranceActive) {
+            pcmChunks.push(copy);
+            if ((now - lastLoudMs) >= SILENCE_MS) {
+              const dur = lastLoudMs - utteranceStartMs;
+              const peak = utterancePeakRms;
+              const cap = pcmChunks;
+              const during = isSpeaking;
+              utteranceActive = false;
+              utterancePeakRms = 0;
+              pcmChunks = [];
+              if (dur >= MIN_UTTERANCE_MS && peak >= dyn) {
+                handleVoiceClip(encodeWav16k(cap, audioCtx.sampleRate), during, document.hidden);
+              } else if (!isSpeaking) {
+                setState("listening", "Micro actif — parlez librement…");
+              }
+            }
+          }
+        };
+
+        src.connect(micProcessor);
+        micProcessor.connect(audioCtx.destination);
+        handsFreeEnabled = true;
+        btnMic.classList.add("active");
+        vuMeterEl.classList.add("active");
+        setState("listening", "Micro actif — parlez librement…");
+      } catch (_err) {
+        setState("idle", "Cliquez 🎙 pour autoriser le micro");
+      }
+    }
+
+    function stopMic() {
+      handsFreeEnabled = false;
+      utteranceActive = false;
+      btnMic.classList.remove("active");
+      vuMeterEl.classList.remove("active");
+      if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (_e) {} audioCtx = null; micProcessor = null; }
+      setState("idle", "Micro en pause");
+    }
+
+    async function hideCompanion() {
+      stopSpeaking();
+      try { await fetch("/companion/hide", { method: "POST", body: "{}" }); } catch (_e) {}
+    }
+
+    cmdForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = cmdInput.value.trim();
+      if (!q) return;
+      cmdInput.value = "";
+      askPytt(q);
+    });
+    btnSend.addEventListener("click", () => cmdForm.requestSubmit());
+    btnStop.addEventListener("click", stopSpeaking);
+    btnVision.addEventListener("click", askVisionBehindCompanion);
+    btnHide.addEventListener("click", hideCompanion);
+    async function openFullPytt() {
+      try {
+        const res = await fetch("/companion/open-pytt", { method: "POST", body: "{}" }).then((r) => r.json());
+        if (res && res.ok) return;
+      } catch (_e) {}
+      window.open("/", "_blank");
+    }
+
+    miniOrbEl.addEventListener("click", openFullPytt);
+    btnGalaxy.addEventListener("click", openFullPytt);
+    btnMic.addEventListener("click", () => {
+      if (handsFreeEnabled) { micMutedByUser = true; stopMic(); }
+      else { micMutedByUser = false; startMic(); }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        hideCompanion();
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      cmdInput.focus();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        utteranceActive = false;
+        pcmChunks = [];
+      } else {
+        cmdInput.focus();
+      }
+    });
+
+    async function boot() {
+      try {
+        const st = await fetch("/status").then((r) => r.json());
+        voiceModePref = st.voice_mode || "fish";
+        if (st.upgrades) applyTheme(st.upgrades);
+        if (st.prefs) {
+          backgroundWakeEnabled = st.prefs.background_wake !== false;
+          assistantNameLower = String(st.prefs.assistant_name || "pytt").toLowerCase();
+        }
+        metaBrainEl.textContent = `${assistantNameLower.toUpperCase()} · ${st.brain_key || "groq"} (${st.model || ""}) · ${st.active_voice || "fish"}`;
+      } catch (_e) {}
+      setState("idle", IS_MUTED ? "Mode muet (?mute=1)" : "Micro en pause — cliquez 🎙 pour parler");
+      cmdInput.focus();
+    }
+    boot();
+  </script>
+</body>
+</html>

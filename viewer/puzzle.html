@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pytt — Banc de Calibrage Visuel (Puzzle Souris + Vision)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 25%, #11223b 0%, #050a14 75%);
+    color: #eaf4ff;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 20px;
+  }
+  .hdr {
+    text-align: center;
+  }
+  .hdr h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    color: #56c2ff;
+  }
+  .hdr p {
+    margin: 0;
+    font-size: 13px;
+    color: #9cb4cf;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(2, 160px);
+    grid-template-rows: repeat(2, 160px);
+    gap: 12px;
+    padding: 16px;
+    background: rgba(8, 17, 32, 0.9);
+    border: 1px solid rgba(86, 194, 255, 0.35);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+  .tile {
+    border-radius: 12px;
+    border: 2px solid rgba(110, 247, 200, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    font-weight: 800;
+  }
+  .tile:hover { transform: scale(1.02); }
+  .tile.selected {
+    border-color: #ffe066;
+    box-shadow: 0 0 22px rgba(255, 224, 102, 0.55);
+    transform: scale(1.04);
+  }
+  .tile-num { font-size: 46px; line-height: 1; }
+  .tile-lbl { font-size: 12px; letter-spacing: 0.1em; opacity: 0.85; margin-top: 6px; }
+  .c1 { background: linear-gradient(135deg, #0d4b78, #1a7bb9); }
+  .c2 { background: linear-gradient(135deg, #0e5f56, #18a08c); }
+  .c3 { background: linear-gradient(135deg, #5e3b94, #8d5de0); }
+  .c4 { background: linear-gradient(135deg, #8c4a12, #d47c24); }
+  .bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  button {
+    background: rgba(86, 194, 255, 0.16);
+    border: 1px solid rgba(86, 194, 255, 0.5);
+    color: #eaf4ff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  button:hover { background: rgba(86, 194, 255, 0.3); }
+  .status {
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    color: #6ef7c8;
+    min-height: 20px;
+  }
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <h1>PYTT · BANC DE CALIBRAGE SOURIS + VISION</h1>
+    <p>Objectif : remettre les tuiles dans l'ordre <strong>1 · 2 · 3 · 4</strong> (cliquez deux tuiles pour les échanger).</p>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="status" id="status">En attente · 0 coup(s)</div>
+  <div class="bar">
+    <button id="btnShuffle">Mélanger</button>
+    <button id="btnBack">← Retour Pytt</button>
+  </div>
+<script>
+  const LABELS = { 1: "NORD-OUEST", 2: "NORD-EST", 3: "SUD-OUEST", 4: "SUD-EST" };
+  let order = [2, 1, 4, 3];
+  let selectedIdx = null;
+  let moves = 0;
+
+  const boardEl = document.getElementById("board");
+  const statusEl = document.getElementById("status");
+
+  function isSolved() {
+    return order.every((v, i) => v === i + 1);
+  }
+
+  function render() {
+    boardEl.innerHTML = "";
+    order.forEach((val, idx) => {
+      const div = document.createElement("div");
+      div.className = `tile c${val}${selectedIdx === idx ? " selected" : ""}`;
+      div.innerHTML = `<div class="tile-num">${val}</div><div class="tile-lbl">${LABELS[val]}</div>`;
+      div.addEventListener("click", () => {
+        if (selectedIdx === null) {
+          selectedIdx = idx;
+          render();
+          return;
+        }
+        if (selectedIdx === idx) {
+          selectedIdx = null;
+          render();
+          return;
+        }
+        const tmp = order[selectedIdx];
+        order[selectedIdx] = order[idx];
+        order[idx] = tmp;
+        selectedIdx = null;
+        moves++;
+        render();
+      });
+      boardEl.appendChild(div);
+    });
+    if (isSolved()) {
+      statusEl.textContent = `✓ CALIBRAGE RÉUSSI en ${moves} coup(s) !`;
+      statusEl.style.color = "#34f5a8";
+    } else {
+      statusEl.textContent = `Ordre actuel : [${order.join(", ")}] · ${moves} coup(s)`;
+      statusEl.style.color = "#6ef7c8";
+    }
+  }
+
+  document.getElementById("btnShuffle").addEventListener("click", () => {
+    order = [3, 1, 4, 2];
+    selectedIdx = null;
+    moves = 0;
+    render();
+  });
+  document.getElementById("btnBack").addEventListener("click", () => {
+    window.location.href = "/";
+  });
+  render();
+</script>
+</body>
+</html>

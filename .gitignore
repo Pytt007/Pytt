@@ -1,0 +1,26 @@
+# Secrets & local configuration (NEVER commit real API keys)
+config.json
+.env
+.env.*
+
+# Personal & private user data (profile, conversations, memories, logs, lessons)
+data/
+notes/
+workspace/
+
+# Auto-generated 3D Galaxy index (contains excerpts of local user documents)
+viewer/graph-data.js
+
+# Large local AI model weights & runtime caches
+models/
+.cache/
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+*.tmp
+*.log
+.venv/
+venv/
+.DS_Store
+Thumbs.db
